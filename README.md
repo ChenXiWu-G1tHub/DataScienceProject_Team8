@@ -1,56 +1,61 @@
 # DataScienceProject_Team8
 
-colab https://colab.research.google.com/drive/1IyhmGKqCidd6c7e2hvupGArPMATrFFDw?usp=sharing
+[Open the team notebook in Google Colab](https://colab.research.google.com/drive/1IyhmGKqCidd6c7e2hvupGArPMATrFFDw?usp=sharing)
 
-# Dwelling Supply, Population and Private Rent Growth in England
+# The Private Rent Gap Across English Local Authorities
 
 A team data science project for the UCL Data Science Society Project Labs finance track.
 
 ## Research question
 
-**How are changes in dwelling supply and population associated with changes in private rental prices across English local authorities?**
+**Did the gap between lower- and higher-rent English local authorities widen or narrow from 2016–17 to 2024–25, and how does the answer change when we measure it in pounds, in inflation-adjusted pounds, or as a rent ratio?**
+
+We compare areas grouped by their starting rents with areas re-ranked each year. We also examine whether rents in the most expensive quarter continued to rise after inflation.
 
 ## Datasets
 
-We plan to combine three datasets at local authority level over a common period.
+The analysis covers 292 English local authorities over nine financial years. Each financial year runs from April to March.
 
 | Dataset | Required information | Source |
 | --- | --- | --- |
-| Dwelling supply | Dwelling stock counts by local authority and year | Housing Flows Reconciliation (HFR), the Greater London Authority and Regional Assembly |
-| Population | Annual population estimates by local authority | ONS mid-year population estimates |
-| Private rental prices | Average monthly private rent by local authority and date | Office for National Statistics (ONS) private rental price statistics |
+| Private rental prices | Average monthly private rent by local authority and date, used to calculate an annual average for each authority | Office for National Statistics (ONS), Price Index of Private Rents |
+| Consumer Prices Index (CPI) | Monthly UK all-items index, averaged over each financial year to express rents in 2016–17 pounds | [ONS all-items CPI, series D7BT](https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23) |
 
 ## Regression model
 
-We will fit a multiple linear regression with one observation per local authority over the same analysis period.
+We fitted two separate linear regressions with one observation per financial year. Both use the groups defined by 2016–17 rents. Q1 contains the 73 authorities with the lowest starting rents, and Q4 contains the 73 with the highest. One model predicts the monthly cash gap between their median rents. The other predicts the ratio of those medians.
 
 $$
-\mathrm{RentGrowth}_i = \beta_0 + \beta_1\mathrm{SupplyGrowth}_i + \beta_2\mathrm{PopulationGrowth}_i + \varepsilon_i
+\mathrm{RentGap}_t = \beta_0 + \beta_1 t + \varepsilon_t
 $$
 
 | Variable | Role | Definition |
 | --- | --- | --- |
-| Rental price growth | Dependent variable (Y) | Percentage change in average private rent |
-| Dwelling supply growth | Independent variable (X₁) | Percentage change in dwelling stock |
-| Population growth | Independent variable (X₂) | Percentage change in resident population |
+| Cash rent gap | Dependent variable in model 1 | Q4 median monthly rent minus Q1 median monthly rent, in pounds |
+| Relative rent gap | Dependent variable in model 2 | Q4 median monthly rent divided by Q1 median monthly rent |
+| Time | Independent variable in both models | Years since 2016–17, coded from 0 to 8 |
 
-Here, $i$ indexes local authorities, $\beta_0$ is the intercept, and $\varepsilon_i$ is the error term. $\beta_1$ estimates the difference in rental price growth associated with a one percentage point increase in dwelling supply growth, holding population growth constant. $\beta_2$ estimates the corresponding association with population growth, holding dwelling supply growth constant.
+Each model has its own coefficients. The intercept $\beta_0$ is the fitted gap in 2016–17, $\beta_1$ is the estimated yearly change in the gap, and $\varepsilon_t$ is the error for year $t$.
+
+We compared each regression with two baselines: the median gap across the training years and the previous year’s gap. Across five time-ordered validation rounds, the previous year’s gap gave the lowest mean absolute error for both targets. For the cash gap, its average error was **£19.40**, compared with **£28.02** for linear regression and **£31.80** for the historical median. We held out **2024–25** for the final test.
 
 ## Proposed analysis
 
-1. Check the coverage, definitions and geographic boundaries of the source data.
-2. Join the data and calculate percentage changes over the same period for all three measures.
-3. Visualise the measures and their relationships with maps and scatter plots.
-4. Fit the regression and report the coefficients with confidence intervals.
-5. Check how sensitive the estimates are to influential local authorities and the analysis period, where coverage permits.
+1. **Track the original rent groups.** Rank authorities by their 2016–17 rents, divide them into four groups of 73, and follow the same authorities through 2024–25. Compare each group’s median rent with Q1 in pounds and as a ratio.
+2. **Re-rank authorities each year.** Recalculate the four groups independently each year and compare the Q4-to-Q1 ratio with the fixed-group result. Both methods showed the ratio falling from **2.42× to 2.31×**, while the monthly cash gap widened from **£748 to £922**.
+3. **Adjust for inflation.** Convert annual group medians to 2016–17 pounds using CPI. For the annually re-ranked groups, the inflation-adjusted monthly gap narrowed from **£748 to about £692**.
+4. **Examine the upper quarter’s trajectory.** Plot inflation-adjusted Q1 and Q4 rents and calculate Q4’s annual growth. Q4 real rent rebounded **6.17% in 2024–25**, but ended **4.1% below** its 2016–17 level. Q1 real rent ended **0.6% above** its starting level.
+5. **Evaluate one-year-ahead predictions.** Train on earlier years and test on later years. Compare forecast errors for the cash gap and rent ratio, then check how closely each method predicted the held-out 2024–25 values.
+
+The results apply to **2016–17 through 2024–25**. Extending the analysis to the wider 2010–2026 period requires verifying comparable local-authority rent data for the additional years.
 
 ## Planned repository structure
 
 ```text
 data/
-  raw/             # Original data, where redistribution is permitted
-  processed/       # Cleaned and joined data
-notebooks/         # Cleaning, exploration and modelling notebooks
+  raw/             # Original rent and CPI datasets
+  processed/       # Cleaned annual local-authority data
+notebooks/         # Cleaning, rent-gap analysis and modelling notebooks
 outputs/           # Figures and analysis tables
 README.md
 requirements.txt
