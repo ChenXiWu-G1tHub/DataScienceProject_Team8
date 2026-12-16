@@ -115,8 +115,7 @@ A multiple linear regression model was developed to investigate the combined pre
 ### Model Specification
 
 $$
-Y_i = \beta_0 + \beta_1 X_{1i} + \beta_2 X_{2i}
-+ \sum_{j=1}^{8}\gamma_j D_{ji} + \varepsilon_i
+Y_i = \beta_0 + \beta_1 X_{1i} + \beta_2 X_{2i} + \sum_{j=1}^{8} \gamma_j D_{ji} + \varepsilon_i
 $$
 
 Where:
