@@ -2,6 +2,8 @@
 
 **UCL Data Science Society | Project Labs 2026 | Finance Track | Team 8**
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1IyhmGKqCidd6c7e2hvupGArPMATrFFDw?usp=sharing)
+
 ## 1. Project Overview
 
 Rental prices vary substantially across England, presenting challenges for individuals planning to relocate and policymakers investigating housing affordability.
